@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareMatch - Student Jobs & Support</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Application Configuration & Styles -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF7; /* Warm neutral background */
+            color: #2D3748;
+        }
+
+        /* Transition Utilities */
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Chart Container Styling Rules (Mandatory) */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 100%; 
+            margin-left: auto;
+            margin-right: auto;
+            height: 250px; /* Base height */
+        }
+        
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 300px;
+            }
+        }
+
+        /* Custom Scrollbar for dashboards */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e0; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a0aec0; 
+        }
+
+        /* Custom Component Styles */
+        .btn-primary {
+            @apply bg-orange-500 hover:bg-orange-600 text-white font-semibold py-2 px-4 rounded shadow transition duration-200 ease-in-out;
+        }
+        .btn-secondary {
+            @apply bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded shadow transition duration-200 ease-in-out;
+        }
+        .card {
+            @apply bg-white rounded-lg shadow-md p-6 border border-gray-100;
+        }
+        .input-field {
+            @apply mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-orange-500 focus:ring focus:ring-orange-200 focus:ring-opacity-50 bg-gray-50 border p-2;
+        }
+    </style>
+
+    <!-- Placeholder Comments -->
+    <!-- Chosen Palette: Warm Neutrals & Terracotta (Base: #FDFBF7, Primary: #ED8936/Orange-500, Text: #2D3748) -->
+    <!-- Application Structure Plan: The app uses a state-based navigation system to switch between three main views: 1) Landing Page (Role Selection), 2) Parent Wizard (3-Step Form), and 3) Student Dashboard (Tabbed Interface). This structure mimics the user journey described in the wireframes, allowing stakeholders to experience the flow of both user types in a single session. -->
+    <!-- Visualization & Content Choices: 
+         - Student Dashboard Stats -> Goal: Inform student of progress -> Method: Doughnut & Bar Charts (Chart.js) -> Interaction: None (Static View) -> Justification: Visualizes '75% Complete' and '15h Training' more effectively than text.
+         - Job Listings -> Goal: Compare opportunities -> Method: Card List -> Interaction: 'Apply' buttons -> Justification: Standard pattern for job boards.
+         - Training Progress -> Goal: Track status -> Method: Progress bars & Charts -> Interaction: 'Resume' buttons.
+         - CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. 
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- NAVIGATION BAR -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center cursor-pointer" onclick="app.navigate('landing')">
+                    <!-- Logo using Text/Unicode -->
+                    <span class="text-3xl mr-2 text-orange-500">❖</span>
+                    <span class="font-bold text-xl tracking-tight text-gray-800">CareConnect</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="text-gray-500 hover:text-gray-900 text-sm font-medium" onclick="alert('This is a prototype demo.')">About</button>
+                    <button class="text-gray-500 hover:text-gray-900 text-sm font-medium" onclick="alert('This is a prototype demo.')">Help</button>
+                    <div id="user-profile-nav" class="hidden flex items-center ml-4">
+                        <div class="h-8 w-8 rounded-full bg-orange-100 flex items-center justify-center text-orange-600 font-bold border border-orange-200">
+                            S
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT AREA -->
+    <main id="app-container" class="flex-grow">
+        
+        <!-- VIEW 1: LANDING PAGE -->
+        <section id="view-landing" class="fade-in">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                
+                <div class="text-center mb-16">
+                    <h1 class="text-4xl md:text-5xl font-extrabold text-gray-900 tracking-tight mb-4">
+                        Connecting Needs with <span class="text-orange-500">Care</span>
+                    </h1>
+                    <p class="max-w-2xl mx-auto text-xl text-gray-500">
+                        A dedicated platform bridging families of children with disabilities and motivated student carers.
+                    </p>
+                </div>
+
+                <!-- The Split Hero -->
+                <div class="grid md:grid-cols-2 gap-8 lg:gap-12">
+                    
+                    <!-- Parent Column -->
+                    <div class="card hover:shadow-lg transition-shadow border-t-4 border-orange-400 flex flex-col items-center text-center p-8">
+                        <div class="text-6xl mb-6">👨‍👩‍👧‍👦</div>
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4">I'm a Parent</h2>
+                        <p class="text-gray-600 mb-8 flex-grow">
+                            Find compassionate, vetted care for your child. Connect with screened university students ready to provide support tailored to your unique needs.
+                        </p>
+                        <div class="space-y-3 w-full max-w-xs">
+                            <div class="flex items-center text-sm text-gray-500 justify-center">
+                                <span class="mr-2 text-green-500">✓</span> Vetted Profiles
+                            </div>
+                            <div class="flex items-center text-sm text-gray-500 justify-center">
+                                <span class="mr-2 text-green-500">✓</span> Specialized Support
+                            </div>
+                        </div>
+                        <button onclick="app.navigate('parent-wizard')" class="mt-8 btn-primary w-full text-lg">
+                            Find Care
+                        </button>
+                    </div>
+
+                    <!-- Student Column -->
+                    <div class="card hover:shadow-lg transition-shadow border-t-4 border-blue-400 flex flex-col items-center text-center p-8">
+                        <div class="text-6xl mb-6">🎓</div>
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4">I'm a Student</h2>
+                        <p class="text-gray-600 mb-8 flex-grow">
+                            Discover fulfilling jobs that make a difference. Access specialized training, build your resume, and support your community.
+                        </p>
+                        <div class="space-y-3 w-full max-w-xs">
+                            <div class="flex items-center text-sm text-gray-500 justify-center">
+                                <span class="mr-2 text-blue-500">✓</span> Flexible Hours
+                            </div>
+                            <div class="flex items-center text-sm text-gray-500 justify-center">
+                                <span class="mr-2 text-blue-500">✓</span> Free Training
+                            </div>
+                        </div>
+                        <button onclick="app.navigate('student-dashboard')" class="mt-8 bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded shadow w-full text-lg">
+                            Find Work
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Value Props -->
+                <div class="mt-20 grid md:grid-cols-3 gap-8 text-center">
+                    <div>
+                        <div class="text-3xl mb-2">🛡️</div>
+                        <h3 class="font-bold text-lg">Trust & Safety</h3>
+                        <p class="text-sm text-gray-500 mt-2">Every profile is manually verified with background checks.</p>
+                    </div>
+                    <div>
+                        <div class="text-3xl mb-2">🧠</div>
+                        <h3 class="font-bold text-lg">Disability Training</h3>
+                        <p class="text-sm text-gray-500 mt-2">Students access our specialized learning hub before starting.</p>
+                    </div>
+                    <div>
+                        <div class="text-3xl mb-2">📅</div>
+                        <h3 class="font-bold text-lg">Easy Scheduling</h3>
+                        <p class="text-sm text-gray-500 mt-2">Manage bookings and payments directly in the app.</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- VIEW 2: PARENT PROFILE WIZARD -->
+        <section id="view-parent-wizard" class="hidden fade-in bg-gray-50 min-h-screen py-8">
+            <div class="max-w-3xl mx-auto px-4">
+                
+                <!-- Wizard Header -->
+                <div class="mb-8">
+                    <button onclick="app.navigate('landing')" class="text-sm text-gray-500 hover:text-orange-500 mb-4">← Back to Home</button>
+                    <h2 class="text-3xl font-bold text-gray-900">Create Your Family Profile</h2>
+                    <p class="text-gray-600 mt-2">Help us match you with the perfect support for your child's needs.</p>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="mb-8 relative pt-1">
+                    <div class="flex mb-2 items-center justify-between">
+                        <div class="text-xs font-semibold inline-block py-1 px-2 uppercase rounded-full text-orange-600 bg-orange-200">
+                            Progress
+                        </div>
+                        <div class="text-right">
+                            <span id="wizard-percent" class="text-xs font-semibold inline-block text-orange-600">33%</span>
+                        </div>
+                    </div>
+                    <div class="overflow-hidden h-2 mb-4 text-xs flex rounded bg-orange-200">
+                        <div id="wizard-bar" style="width:33%" class="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-orange-500 transition-all duration-500"></div>
+                    </div>
+                </div>
+
+                <!-- Step 1: Child Info -->
+                <div id="wizard-step-1" class="card">
+                    <h3 class="text-xl font-semibold mb-6">Step 1: Child Information</h3>
+                    <div class="grid gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Child's First Name</label>
+                            <input type="text" class="input-field" placeholder="e.g. Alex">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Date of Birth</label>
+                            <input type="date" class="input-field">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Main Diagnosis / Focus</label>
+                            <select class="input-field">
+                                <option>Autism Spectrum Disorder (ASD)</option>
+                                <option>ADHD</option>
+                                <option>Down Syndrome</option>
+                                <option>Cerebral Palsy</option>
+                                <option>Physical Disability</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Support Level Required</label>
+                            <div class="mt-2 space-x-4 flex">
+                                <label class="inline-flex items-center">
+                                    <input type="radio" name="support" class="form-radio text-orange-600">
+                                    <span class="ml-2">Low</span>
+                                </label>
+                                <label class="inline-flex items-center">
+                                    <input type="radio" name="support" class="form-radio text-orange-600">
+                                    <span class="ml-2">Moderate</span>
+                                </label>
+                                <label class="inline-flex items-center">
+                                    <input type="radio" name="support" class="form-radio text-orange-600">
+                                    <span class="ml-2">High</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">About Your Child</label>
+                            <textarea class="input-field h-24" placeholder="Tell us about their personality, likes, dislikes, and what brings them joy..."></textarea>
+                        </div>
+                    </div>
+                    <div class="mt-8 flex justify-end">
+                        <button onclick="app.parentWizardNext(2)" class="btn-primary">Next: Specific Needs</button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Needs -->
+                <div id="wizard-step-2" class="card hidden">
+                    <h3 class="text-xl font-semibold mb-6">Step 2: Specific Care Requirements</h3>
+                    <div class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Communication Style</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <label class="inline-flex items-center bg-gray-50 p-2 rounded border border-gray-200">
+                                    <input type="checkbox" class="form-checkbox text-orange-600"> <span class="ml-2">Verbal</span>
+                                </label>
+                                <label class="inline-flex items-center bg-gray-50 p-2 rounded border border-gray-200">
+                                    <input type="checkbox" class="form-checkbox text-orange-600"> <span class="ml-2">Non-verbal</span>
+                                </label>
+                                <label class="inline-flex items-center bg-gray-50 p-2 rounded border border-gray-200">
+                                    <input type="checkbox" class="form-checkbox text-orange-600"> <span class="ml-2">Sign Language</span>
+                                </label>
+                                <label class="inline-flex items-center bg-gray-50 p-2 rounded border border-gray-200">
+                                    <input type="checkbox" class="form-checkbox text-orange-600"> <span class="ml-2">AAC Device</span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Sensory Sensitivities</label>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1 bg-gray-100 rounded-full text-sm border border-gray-300 cursor-pointer hover:bg-orange-100 hover:border-orange-300">Loud Noises</span>
+                                <span class="px-3 py-1 bg-gray-100 rounded-full text-sm border border-gray-300 cursor-pointer hover:bg-orange-100 hover:border-orange-300">Bright Lights</span>
+                                <span class="px-3 py-1 bg-gray-100 rounded-full text-sm border border-gray-300 cursor-pointer hover:bg-orange-100 hover:border-orange-300">Certain Textures</span>
+                                <span class="px-3 py-1 bg-gray-100 rounded-full text-sm border border-gray-300 cursor-pointer hover:bg-orange-100 hover:border-orange-300">Crowds</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Medication</label>
+                            <div class="flex items-center">
+                                <input type="checkbox" class="form-checkbox text-orange-600 h-5 w-5">
+                                <span class="ml-2 text-gray-700">Requires medication administration during care hours</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-8 flex justify-between">
+                        <button onclick="app.parentWizardNext(1)" class="btn-secondary">Back</button>
+                        <button onclick="app.parentWizardNext(3)" class="btn-primary">Next: Logistics</button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Logistics -->
+                <div id="wizard-step-3" class="card hidden">
+                    <h3 class="text-xl font-semibold mb-6">Step 3: Logistics & Preferences</h3>
+                    <div class="grid gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Location (Postcode)</label>
+                            <input type="text" class="input-field" placeholder="e.g., 90210">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Preferred Schedule</label>
+                            <div class="grid grid-cols-2 gap-3 mt-2">
+                                <button class="py-2 border rounded hover:bg-orange-50 focus:ring-2 ring-orange-200">Weekday Afternoons</button>
+                                <button class="py-2 border rounded hover:bg-orange-50 focus:ring-2 ring-orange-200">Weekday Evenings</button>
+                                <button class="py-2 border rounded bg-orange-50 border-orange-300 text-orange-700 font-medium">Weekends</button>
+                                <button class="py-2 border rounded hover:bg-orange-50 focus:ring-2 ring-orange-200">School Holidays</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Max Budget ($/hr)</label>
+                            <input type="range" min="15" max="50" class="w-full mt-2 accent-orange-500">
+                            <div class="flex justify-between text-xs text-gray-500">
+                                <span>$15</span>
+                                <span>$30</span>
+                                <span>$50+</span>
+                            </div>
+                        </div>
+                        <div class="flex items-start mt-4">
+                            <input type="checkbox" class="mt-1 form-checkbox text-orange-600">
+                            <span class="ml-2 text-sm text-gray-600">I agree to the Terms of Service and Privacy Policy.</span>
+                        </div>
+                    </div>
+                    <div class="mt-8 flex justify-between">
+                        <button onclick="app.parentWizardNext(2)" class="btn-secondary">Back</button>
+                        <button onclick="alert('Profile Created! In a real app, you would now see matches.')" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded shadow">Finish & Find Matches</button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- VIEW 3: STUDENT DASHBOARD -->
+        <section id="view-student-dashboard" class="hidden fade-in bg-gray-50 min-h-screen">
+            
+            <!-- Dashboard Navigation (Sub-nav) -->
+            <div class="bg-white border-b border-gray-200 shadow-sm">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex space-x-8 h-12">
+                        <button onclick="app.switchStudentTab('overview')" id="tab-overview" class="student-tab-link border-b-2 border-blue-500 text-blue-600 font-medium px-1 flex items-center h-full">
+                            Dashboard
+                        </button>
+                        <button onclick="app.switchStudentTab('jobs')" id="tab-jobs" class="student-tab-link border-b-2 border-transparent text-gray-500 hover:text-gray-700 font-medium px-1 flex items-center h-full">
+                            Job Listings
+                        </button>
+                        <button onclick="app.switchStudentTab('training')" id="tab-training" class="student-tab-link border-b-2 border-transparent text-gray-500 hover:text-gray-700 font-medium px-1 flex items-center h-full">
+                            Training Hub
+                        </button>
+                        <button onclick="app.switchStudentTab('settings')" id="tab-settings" class="student-tab-link border-b-2 border-transparent text-gray-500 hover:text-gray-700 font-medium px-1 flex items-center h-full">
+                            Profile
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Content Area -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                
+                <!-- TAB 1: OVERVIEW -->
+                <div id="content-overview" class="student-tab-content space-y-6">
+                    <!-- Intro -->
+                    <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-r shadow-sm mb-6">
+                        <h3 class="font-bold text-blue-900">Welcome back, Sarah!</h3>
+                        <p class="text-sm text-blue-700">You have 2 active applications and your CPR certification expires in 30 days.</p>
+                    </div>
+
+                    <!-- Stats Row -->
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        
+                        <!-- Stat Card 1: Profile Completion -->
+                        <div class="card flex flex-col items-center">
+                            <h4 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4">Profile Completion</h4>
+                            <div class="chart-container" style="height: 180px;">
+                                <canvas id="chartProfileCompletion"></canvas>
+                            </div>
+                            <p class="text-center mt-2 text-sm text-gray-600">You're almost there! Add a bio to reach 100%.</p>
+                            <button onclick="app.switchStudentTab('settings')" class="mt-4 text-blue-600 text-sm font-semibold hover:underline">Complete Profile →</button>
+                        </div>
+
+                        <!-- Stat Card 2: Training Hours -->
+                        <div class="card">
+                            <h4 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4">Training Progress</h4>
+                            <div class="chart-container" style="height: 180px;">
+                                <canvas id="chartTraining"></canvas>
+                            </div>
+                            <div class="flex justify-between mt-4 text-xs text-gray-500 border-t pt-2">
+                                <span>Completed: 15h</span>
+                                <span>Goal: 20h</span>
+                            </div>
+                        </div>
+
+                        <!-- Stat Card 3: Active Apps -->
+                        <div class="card flex flex-col justify-between">
+                            <div>
+                                <h4 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Active Applications</h4>
+                                <div class="text-5xl font-bold text-blue-600 mb-1">2</div>
+                                <p class="text-sm text-gray-400">Applications currently under review.</p>
+                            </div>
+                            <div class="mt-6 space-y-3">
+                                <div class="bg-gray-50 p-2 rounded border border-gray-100 flex justify-between items-center">
+                                    <span class="text-sm font-medium">The Thompson Family</span>
+                                    <span class="text-xs bg-yellow-100 text-yellow-800 px-2 py-0.5 rounded">Pending</span>
+                                </div>
+                                <div class="bg-gray-50 p-2 rounded border border-gray-100 flex justify-between items-center">
+                                    <span class="text-sm font-medium">Weekend Care (Noah)</span>
+                                    <span class="text-xs bg-blue-100 text-blue-800 px-2 py-0.5 rounded">Interview</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Jobs -->
+                    <h3 class="text-xl font-bold text-gray-800 mt-8 mb-4">Recommended for You</h3>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <!-- Job Card -->
+                        <div class="bg-white rounded-lg shadow border border-gray-200 p-5 hover:border-blue-300 transition-colors cursor-pointer">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-bold text-lg text-gray-800">Afternoon Support for 8yo</h4>
+                                <span class="bg-green-100 text-green-800 text-xs font-semibold px-2 py-1 rounded">$25/hr</span>
+                            </div>
+                            <p class="text-sm text-gray-500 mb-3">📍 2.5 miles away • Weekdays 3pm-6pm</p>
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                <span class="px-2 py-1 bg-gray-100 text-xs rounded text-gray-600">ASD Experience</span>
+                                <span class="px-2 py-1 bg-gray-100 text-xs rounded text-gray-600">Non-verbal</span>
+                            </div>
+                            <button class="w-full py-2 border border-blue-500 text-blue-600 rounded hover:bg-blue-50 font-medium text-sm">View Details</button>
+                        </div>
+                        <!-- Job Card -->
+                        <div class="bg-white rounded-lg shadow border border-gray-200 p-5 hover:border-blue-300 transition-colors cursor-pointer">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-bold text-lg text-gray-800">Weekend Respite Care</h4>
+                                <span class="bg-green-100 text-green-800 text-xs font-semibold px-2 py-1 rounded">$30/hr</span>
+                            </div>
+                            <p class="text-sm text-gray-500 mb-3">📍 5.0 miles away • Saturdays</p>
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                <span class="px-2 py-1 bg-gray-100 text-xs rounded text-gray-600">Wheelchair Assist</span>
+                                <span class="px-2 py-1 bg-gray-100 text-xs rounded text-gray-600">First Aid</span>
+                            </div>
+                            <button class="w-full py-2 border border-blue-500 text-blue-600 rounded hover:bg-blue-50 font-medium text-sm">View Details</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: JOB LISTINGS -->
+                <div id="content-jobs" class="student-tab-content hidden">
+                    <div class="flex flex-col md:flex-row justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-gray-800">Available Opportunities</h2>
+                        <div class="flex space-x-2 mt-4 md:mt-0">
+                            <select class="border-gray-300 rounded-md shadow-sm text-sm p-2 bg-white">
+                                <option>Filter by Distance</option>
+                                <option>< 5 miles</option>
+                                <option>< 10 miles</option>
+                            </select>
+                            <select class="border-gray-300 rounded-md shadow-sm text-sm p-2 bg-white">
+                                <option>Filter by Pay</option>
+                                <option>$15 - $20</option>
+                                <option>$20 - $30</option>
+                                <option>$30+</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Job List Container -->
+                    <div class="space-y-4" id="job-list-container">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- TAB 3: TRAINING HUB -->
+                <div id="content-training" class="student-tab-content hidden">
+                    <div class="mb-8">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-2">Training Hub</h2>
+                        <p class="text-gray-600">Enhance your skills and unlock higher paying jobs with certified courses.</p>
+                    </div>
+
+                    <div class="grid lg:grid-cols-3 gap-8">
+                        <!-- Main Course List -->
+                        <div class="lg:col-span-2 space-y-6">
+                            <h3 class="font-semibold text-lg text-gray-700 border-b pb-2">Mandatory / Recommended</h3>
+                            
+                            <!-- Course Item -->
+                            <div class="bg-white rounded-lg shadow-sm border p-4 flex flex-col sm:flex-row gap-4">
+                                <div class="h-24 w-24 bg-orange-100 rounded flex items-center justify-center text-3xl">🧩</div>
+                                <div class="flex-grow">
+                                    <div class="flex justify-between items-start">
+                                        <h4 class="font-bold text-gray-900">Core Disability Support: ASD</h4>
+                                        <span class="text-xs font-semibold bg-orange-100 text-orange-700 px-2 py-1 rounded">In Progress</span>
+                                    </div>
+                                    <p class="text-sm text-gray-600 mt-1">Understanding sensory needs, communication strategies, and routines.</p>
+                                    <div class="mt-3">
+                                        <div class="flex justify-between text-xs text-gray-500 mb-1">
+                                            <span>Progress</span>
+                                            <span>40%</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 rounded-full h-2">
+                                            <div class="bg-orange-500 h-2 rounded-full" style="width: 40%"></div>
+                                        </div>
+                                    </div>
+                                    <button class="mt-3 text-sm text-blue-600 font-semibold hover:underline">Resume Course</button>
+                                </div>
+                            </div>
+
+                            <!-- Course Item -->
+                            <div class="bg-white rounded-lg shadow-sm border p-4 flex flex-col sm:flex-row gap-4">
+                                <div class="h-24 w-24 bg-red-100 rounded flex items-center justify-center text-3xl">🚑</div>
+                                <div class="flex-grow">
+                                    <div class="flex justify-between items-start">
+                                        <h4 class="font-bold text-gray-900">Emergency Response & First Aid</h4>
+                                        <span class="text-xs font-semibold bg-gray-100 text-gray-600 px-2 py-1 rounded">Not Started</span>
+                                    </div>
+                                    <p class="text-sm text-gray-600 mt-1">Basic life support, seizure management, and emergency protocols.</p>
+                                    <button class="mt-4 bg-blue-500 hover:bg-blue-600 text-white text-xs font-bold py-2 px-4 rounded">Enroll Now</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sidebar: Certificates -->
+                        <div class="bg-gray-100 rounded-lg p-6 h-fit">
+                            <h3 class="font-bold text-gray-800 mb-4">Your Certifications</h3>
+                            <ul class="space-y-4">
+                                <li class="flex items-center text-sm text-gray-600">
+                                    <span class="text-green-500 mr-2">✓</span> Working with Children Check (Verified)
+                                </li>
+                                <li class="flex items-center text-sm text-gray-600">
+                                    <span class="text-red-500 mr-2">!</span> First Aid (Expires in 30 days)
+                                </li>
+                            </ul>
+                            <button class="w-full mt-6 bg-white border border-gray-300 text-gray-700 py-2 rounded text-sm hover:bg-gray-50">Upload External Certificate</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 4: SETTINGS -->
+                <div id="content-settings" class="student-tab-content hidden">
+                    <div class="max-w-2xl mx-auto card">
+                        <h2 class="text-2xl font-bold mb-6">Profile & Settings</h2>
+                        <div class="space-y-6">
+                            <div class="flex items-center space-x-4">
+                                <div class="h-20 w-20 bg-gray-200 rounded-full flex items-center justify-center text-2xl text-gray-500">📷</div>
+                                <button class="text-blue-600 text-sm font-medium hover:underline">Change Photo</button>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Bio / Introduction</label>
+                                <textarea class="input-field h-32">Hi, I'm Sarah! I'm a Psychology major with 2 years of experience supporting children with Autism.</textarea>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700">Hourly Rate Expectation</label>
+                                    <div class="relative mt-1 rounded-md shadow-sm">
+                                        <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                                          <span class="text-gray-500 sm:text-sm">$</span>
+                                        </div>
+                                        <input type="number" class="input-field pl-7" value="25">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700">Zip Code</label>
+                                    <input type="text" class="input-field" value="90210">
+                                </div>
+                            </div>
+
+                            <div class="pt-4 border-t">
+                                <h4 class="font-medium text-gray-900 mb-2">Availability</h4>
+                                <div class="grid grid-cols-7 gap-1 text-center text-xs text-gray-500">
+                                    <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+                                    <div class="bg-green-100 p-2 rounded text-green-700">PM</div>
+                                    <div class="bg-gray-100 p-2 rounded">-</div>
+                                    <div class="bg-green-100 p-2 rounded text-green-700">PM</div>
+                                    <div class="bg-green-100 p-2 rounded text-green-700">PM</div>
+                                    <div class="bg-gray-100 p-2 rounded">-</div>
+                                    <div class="bg-green-100 p-2 rounded text-green-700">All</div>
+                                    <div class="bg-gray-100 p-2 rounded">-</div>
+                                </div>
+                            </div>
+
+                            <div class="flex justify-end pt-6">
+                                <button class="btn-primary">Save Changes</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-gray-800 text-gray-300 py-8 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <div class="flex justify-center space-x-6 mb-4">
+                <a href="#" class="hover:text-white">Privacy Policy</a>
+                <a href="#" class="hover:text-white">Terms of Service</a>
+                <a href="#" class="hover:text-white">Support</a>
+            </div>
+            <p class="text-sm text-gray-500">&copy; 2025 CareConnect Platform. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // State Management
+        const appState = {
+            currentView: 'landing',
+            parentWizardStep: 1,
+            studentTab: 'overview',
+            jobs: [
+                { id: 1, title: 'Afternoon Support for 8yo', wage: 25, dist: '2.5m', tags: ['ASD', 'Non-verbal'], desc: 'Looking for a patient student to help with homework and play.' },
+                { id: 2, title: 'Weekend Respite Care', wage: 30, dist: '5.0m', tags: ['Wheelchair', 'First Aid'], desc: 'Saturday support needed for active teen.' },
+                { id: 3, title: 'Summer Holiday Companion', wage: 22, dist: '1.2m', tags: ['Outdoors', 'ADHD'], desc: 'Active play and park visits for energetic 10yo.' },
+                { id: 4, title: 'Evening Routine Help', wage: 28, dist: '3.5m', tags: ['Routine', 'Night'], desc: 'Assistance with dinner and bedtime routine.' }
+            ]
+        };
+
+        // Application Controller
+        const app = {
+            
+            // Navigation Handler
+            navigate: (viewId) => {
+                // Hide all views
+                document.querySelectorAll('section[id^="view-"]').forEach(el => el.classList.add('hidden'));
+                
+                // Show target view
+                const target = document.getElementById(`view-${viewId}`);
+                if(target) {
+                    target.classList.remove('hidden');
+                    // Scroll to top
+                    window.scrollTo(0, 0);
+                }
+
+                appState.currentView = viewId;
+
+                // Toggle User Avatar in Nav
+                const avatar = document.getElementById('user-profile-nav');
+                if (viewId === 'student-dashboard') {
+                    avatar.classList.remove('hidden');
+                    // Initialize charts if entering dashboard
+                    setTimeout(initCharts, 100);
+                } else {
+                    avatar.classList.add('hidden');
+                }
+            },
+
+            // Parent Wizard Logic
+            parentWizardNext: (step) => {
+                appState.parentWizardStep = step;
+                
+                // Update Progress Bar
+                const percent = step === 1 ? '33%' : step === 2 ? '66%' : '100%';
+                document.getElementById('wizard-bar').style.width = percent;
+                document.getElementById('wizard-percent').innerText = percent;
+
+                // Hide all steps
+                document.querySelectorAll('[id^="wizard-step-"]').forEach(el => el.classList.add('hidden'));
+                
+                // Show current step
+                document.getElementById(`wizard-step-${step}`).classList.remove('hidden');
+                
+                // Scroll to top of wizard
+                window.scrollTo(0,0);
+            },
+
+            // Student Dashboard Tab Logic
+            switchStudentTab: (tabId) => {
+                appState.studentTab = tabId;
+
+                // Update Tab Styling
+                document.querySelectorAll('.student-tab-link').forEach(el => {
+                    if (el.id === `tab-${tabId}`) {
+                        el.classList.remove('border-transparent', 'text-gray-500');
+                        el.classList.add('border-blue-500', 'text-blue-600');
+                    } else {
+                        el.classList.add('border-transparent', 'text-gray-500');
+                        el.classList.remove('border-blue-500', 'text-blue-600');
+                    }
+                });
+
+                // Update Content Visibility
+                document.querySelectorAll('.student-tab-content').forEach(el => el.classList.add('hidden'));
+                document.getElementById(`content-${tabId}`).classList.remove('hidden');
+            }
+        };
+
+        // Data Rendering: Jobs
+        function renderJobs() {
+            const container = document.getElementById('job-list-container');
+            container.innerHTML = appState.jobs.map(job => `
+                <div class="bg-white rounded-lg shadow-sm border p-4 flex flex-col md:flex-row justify-between items-start md:items-center hover:bg-gray-50 transition">
+                    <div class="mb-4 md:mb-0">
+                        <div class="flex items-center gap-2 mb-1">
+                            <h4 class="font-bold text-gray-800 text-lg">${job.title}</h4>
+                            <span class="bg-green-100 text-green-800 text-xs font-bold px-2 py-0.5 rounded">$${job.wage}/hr</span>
+                        </div>
+                        <p class="text-sm text-gray-600 mb-2">${job.desc}</p>
+                        <div class="flex gap-2">
+                            <span class="text-xs bg-gray-200 text-gray-600 px-2 py-1 rounded">📍 ${job.dist}</span>
+                            ${job.tags.map(tag => `<span class="text-xs bg-blue-100 text-blue-600 px-2 py-1 rounded">${tag}</span>`).join('')}
+                        </div>
+                    </div>
+                    <button class="bg-white border border-blue-500 text-blue-600 font-medium py-2 px-6 rounded hover:bg-blue-50 shadow-sm whitespace-nowrap">
+                        Apply Now
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // Initialization: Charts
+        let chartsInitialized = false;
+        function initCharts() {
+            if (chartsInitialized) return;
+
+            // Chart 1: Profile Completion (Doughnut)
+            const ctx1 = document.getElementById('chartProfileCompletion').getContext('2d');
+            new Chart(ctx1, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Completed', 'Remaining'],
+                    datasets: [{
+                        data: [75, 25],
+                        backgroundColor: ['#4299E1', '#EDF2F7'], // Blue-500, Gray-200
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { enabled: false }
+                    }
+                },
+                plugins: [{
+                    id: 'textCenter',
+                    beforeDraw: function(chart) {
+                        var width = chart.width, height = chart.height, ctx = chart.ctx;
+                        ctx.restore();
+                        var fontSize = (height / 114).toFixed(2);
+                        ctx.font = "bold " + fontSize + "em sans-serif";
+                        ctx.textBaseline = "middle";
+                        ctx.fillStyle = "#2D3748";
+                        var text = "75%",
+                            textX = Math.round((width - ctx.measureText(text).width) / 2),
+                            textY = height / 2;
+                        ctx.fillText(text, textX, textY);
+                        ctx.save();
+                    }
+                }]
+            });
+
+            // Chart 2: Training Hours (Bar)
+            const ctx2 = document.getElementById('chartTraining').getContext('2d');
+            new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: ['Target', 'Current'],
+                    datasets: [{
+                        label: 'Hours',
+                        data: [20, 15],
+                        backgroundColor: ['#CBD5E0', '#ED8936'], // Gray-300, Orange-400
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, grid: { display: false } },
+                        x: { grid: { display: false } }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+
+            chartsInitialized = true;
+        }
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            renderJobs();
+            // Default view is landing, handled by HTML 'hidden' classes initially
+        });
+
+    </script>
+</body>
+</html>
